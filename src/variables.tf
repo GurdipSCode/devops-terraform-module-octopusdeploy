@@ -1,3 +1,23 @@
+variable "git_credentials" {
+  description = "Map of Git credentials used by Octopus Deploy projects."
+
+  type = map(object({
+    name        = string
+    description = optional(string, "")
+    username    = string
+  }))
+
+  default = {}
+}
+
+variable "git_credential_passwords" {
+  description = "Map of passwords or personal access tokens for Git credentials."
+
+  type      = map(string)
+  sensitive = true
+  default   = {}
+}
+
 variable "space_id" { type = string }
 variable "project_name" { type = string }
 variable "project_group_name" { type = string }
