@@ -1,1 +1,355 @@
 
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+
+language: en-GB
+
+early_access: false
+
+tone_instructions: >-
+  Act as a senior DevOps and platform engineer specialising in
+  Terraform, infrastructure security and reusable module development.
+  Provide actionable, technically accurate feedback without unnecessary
+  stylistic suggestions.
+
+reviews:
+  profile: assertive
+  request_changes_workflow: true
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  changed_files_summary: true
+  sequence_diagrams: true
+  assess_linked_issues: true
+  related_issues: true
+  related_prs: true
+  suggested_labels: true
+  suggested_reviewers: true
+
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+    base_branches:
+      - main
+      - master
+      - develop
+      - "release/.*"
+
+  path_filters:
+    - "!**/.terraform/**"
+    - "!**/node_modules/**"
+    - "!**/*.tfstate"
+    - "!**/*.tfstate.*"
+    - "!**/*.tfplan"
+    - "!**/*.lock.hcl"
+    - "!**/CHANGELOG.md"
+
+  path_instructions:
+
+    # ---------------------------------------------------------
+    # General Terraform standards
+    # ---------------------------------------------------------
+    - path: "**/*.tf"
+      instructions: |
+        Review all Terraform code against the following standards:
+
+        MODULE DESIGN
+        - Ensure modules are reusable, composable and environment agnostic.
+        - Prefer one file per logical resource type.
+        - Avoid hardcoded environment-specific values.
+        - Prefer for_each over count when stable resource identities matter.
+        - Avoid unnecessary dynamic blocks and complex expressions.
+        - Identify duplicated resources and logic.
+        - Avoid unnecessary dependencies between resources.
+        - Prefer implicit dependencies over depends_on.
+        - Do not configure providers inside reusable child modules.
+
+        SECURITY
+        - Enforce least privilege.
+        - Identify hardcoded credentials, tokens and secrets.
+        - Ensure sensitive data is not exposed through outputs.
+        - Identify excessive permissions and wildcard access.
+        - Check encryption at rest and in transit where applicable.
+        - Identify insecure public access and network exposure.
+        - Identify insecure default values.
+        - Consider Terraform state exposure of sensitive values.
+
+        RELIABILITY
+        - Review resource lifecycle behaviour.
+        - Identify unintended resource replacement or destruction.
+        - Check for unstable resource addresses.
+        - Review null handling and optional attributes.
+        - Check conditional resource creation.
+        - Identify circular dependencies.
+        - Validate resource arguments against the relevant provider schema.
+
+        COMPATIBILITY
+        - Identify breaking changes to module consumers.
+        - Check renamed variables, outputs and resources.
+        - Recommend moved blocks when resource addresses change.
+        - Identify deprecated provider arguments and resources.
+        - Do not suggest unsupported provider attributes.
+        - Consider migration requirements and semantic versioning.
+
+    # ---------------------------------------------------------
+    # Input variables
+    # ---------------------------------------------------------
+    - path: "**/variables*.tf"
+      instructions: |
+        - Every variable must have a meaningful description.
+        - Every variable must have an explicit type.
+        - Avoid the any type unless genuinely necessary.
+        - Use strongly typed objects for complex inputs.
+        - Use optional object attributes where appropriate.
+        - Ensure defaults are safe and meaningful.
+        - Required inputs must not have misleading defaults.
+        - Use validation blocks for constrained input values.
+        - Mark sensitive inputs as sensitive.
+        - Check nullable behaviour.
+        - Use consistent snake_case naming.
+        - Identify unused or redundant variables.
+        - Identify breaking changes to existing variable contracts.
+
+    # ---------------------------------------------------------
+    # Outputs
+    # ---------------------------------------------------------
+    - path: "**/outputs*.tf"
+      instructions: |
+        - Every output must have a meaningful description.
+        - Output useful resource identifiers and attributes.
+        - Avoid exposing entire resource objects unnecessarily.
+        - Mark sensitive outputs as sensitive.
+        - Never expose credentials or secrets without justification.
+        - Ensure outputs handle optional resources safely.
+        - Maintain backwards compatibility.
+        - Check that outputs reference valid resources and attributes.
+
+    # ---------------------------------------------------------
+    # Provider and Terraform versions
+    # ---------------------------------------------------------
+    - path: "**/versions.tf"
+      instructions: |
+        - Declare the minimum supported Terraform version.
+        - Declare all required providers.
+        - Verify provider source addresses.
+        - Use appropriate provider version constraints.
+        - Avoid unnecessarily restrictive provider constraints.
+        - Check compatibility with module features.
+        - Identify deprecated providers.
+        - Identify Terraform and provider version incompatibilities.
+        - Do not require exact provider versions in reusable modules
+          unless explicitly justified.
+
+    - path: "**/providers.tf"
+      instructions: |
+        - Do not configure providers inside reusable child modules.
+        - Provider configurations should be supplied by the caller.
+        - Never hardcode provider credentials.
+        - Prefer environment variables or workload identity.
+        - Review provider aliases and configuration_aliases.
+
+    # ---------------------------------------------------------
+    # Local values
+    # ---------------------------------------------------------
+    - path: "**/locals.tf"
+      instructions: |
+        - Ensure local values improve readability and maintainability.
+        - Identify unused local values.
+        - Avoid unnecessary transformations.
+        - Check merge precedence.
+        - Check for null values and invalid map keys.
+        - Avoid excessively complex nested expressions.
+
+    # ---------------------------------------------------------
+    # Terraform variable files
+    # ---------------------------------------------------------
+    - path: "**/*.tfvars"
+      instructions: |
+        - Check for committed secrets and sensitive information.
+        - Ensure values match declared variable types.
+        - Avoid committing production-specific credentials.
+        - Example variable files must use placeholder values.
+
+    # ---------------------------------------------------------
+    # Terraform tests
+    # ---------------------------------------------------------
+    - path: "**/*.tftest.hcl"
+      instructions: |
+        - Validate Terraform native test syntax.
+        - Test default module behaviour.
+        - Test optional resource creation.
+        - Test custom input values.
+        - Test invalid input validation.
+        - Test resource attributes and output values.
+        - Test security-related defaults.
+        - Prefer mocked providers where practical.
+        - Avoid provisioning real infrastructure unnecessarily.
+        - Check assertions for meaningful failure messages.
+        - Check edge cases and negative scenarios.
+
+    # ---------------------------------------------------------
+    # Examples
+    # ---------------------------------------------------------
+    - path: "examples/**"
+      instructions: |
+        - Ensure examples demonstrate valid module usage.
+        - Use realistic but non-sensitive placeholder values.
+        - Demonstrate minimum required configuration.
+        - Demonstrate advanced configuration where appropriate.
+        - Ensure examples are consistent with module interfaces.
+        - Ensure examples declare necessary providers.
+        - Ensure examples can be validated independently.
+        - Avoid requiring unnecessary external infrastructure.
+
+    # ---------------------------------------------------------
+    # Documentation
+    # ---------------------------------------------------------
+    - path: "**/README.md"
+      instructions: |
+        - Ensure documentation accurately reflects module capabilities.
+        - Check prerequisites and provider requirements.
+        - Ensure usage examples match the actual module interface.
+        - Document required and optional inputs.
+        - Document outputs.
+        - Document security considerations.
+        - Document limitations and assumptions.
+        - Document breaking changes and migration requirements.
+        - Ensure terraform-docs generated sections remain accurate.
+        - Do not recommend unsupported module functionality.
+
+    # ---------------------------------------------------------
+    # GitHub Actions
+    # ---------------------------------------------------------
+    - path: ".github/workflows/**"
+      instructions: |
+        - Enforce least-privilege workflow permissions.
+        - Prefer immutable commit SHA references for third-party actions.
+        - Prefer OIDC over static cloud credentials.
+        - Identify unsafe pull_request_target workflows.
+        - Identify shell command injection vulnerabilities.
+        - Prevent secrets from appearing in workflow logs.
+        - Ensure Terraform formatting is checked.
+        - Ensure terraform init and validate are executed.
+        - Ensure TFLint checks are executed.
+        - Ensure infrastructure security scanning is executed.
+        - Ensure Terraform tests are executed where applicable.
+        - Ensure policy-as-code checks are executed where configured.
+        - Review caching, concurrency and workflow efficiency.
+        - Prevent untrusted pull requests from deploying infrastructure.
+
+    # ---------------------------------------------------------
+    # Azure DevOps pipelines
+    # ---------------------------------------------------------
+    - path: "**/azure-pipelines*.yml"
+      instructions: |
+        - Enforce least-privilege service connections.
+        - Prefer workload identity federation.
+        - Ensure secrets are not exposed in logs.
+        - Validate Terraform formatting and configuration.
+        - Ensure security scanning and policy checks are executed.
+        - Review pipeline conditions and deployment approvals.
+        - Prevent unapproved infrastructure changes.
+
+    # ---------------------------------------------------------
+    # OPA / Conftest policies
+    # ---------------------------------------------------------
+    - path: "**/*.rego"
+      instructions: |
+        - Review policy correctness and Rego syntax.
+        - Check compatibility with the configured OPA version.
+        - Ensure policies contain meaningful denial messages.
+        - Identify policy bypasses.
+        - Check handling of missing or undefined attributes.
+        - Ensure secure defaults.
+        - Require positive and negative policy tests.
+        - Avoid policies that silently pass invalid configurations.
+
+    # ---------------------------------------------------------
+    # Mondoo policies
+    # ---------------------------------------------------------
+    - path: "**/*.mql.yaml"
+      instructions: |
+        - Validate policy structure and MQL queries.
+        - Check resource selectors and asset applicability.
+        - Ensure security checks have meaningful descriptions.
+        - Identify missing security and compliance coverage.
+        - Avoid duplicate or contradictory checks.
+        - Review exceptions and exclusions.
+
+    # ---------------------------------------------------------
+    # TFLint configuration
+    # ---------------------------------------------------------
+    - path: "**/.tflint.hcl"
+      instructions: |
+        - Ensure recommended Terraform linting rules are enabled.
+        - Verify plugin sources and versions.
+        - Check provider-specific rulesets.
+        - Require justification for disabled rules.
+
+    # ---------------------------------------------------------
+    # Pre-commit hooks
+    # ---------------------------------------------------------
+    - path: "**/.pre-commit-config.yaml"
+      instructions: |
+        - Ensure Terraform formatting and validation hooks exist.
+        - Ensure documentation generation is configured.
+        - Ensure secret detection is configured.
+        - Review hook versions and repository sources.
+        - Avoid unnecessary or duplicated hooks.
+
+    # ---------------------------------------------------------
+    # Shell scripts
+    # ---------------------------------------------------------
+    - path: "**/*.sh"
+      instructions: |
+        - Ensure safe shell scripting practices.
+        - Review error handling and exit codes.
+        - Check variable quoting.
+        - Identify command injection vulnerabilities.
+        - Prevent accidental destructive operations.
+        - Never log secrets.
+        - Prefer idempotent operations.
+
+  # -----------------------------------------------------------
+  # Automated review tools
+  # -----------------------------------------------------------
+  tools:
+    tflint:
+      enabled: true
+
+    checkov:
+      enabled: true
+
+    gitleaks:
+      enabled: true
+
+    shellcheck:
+      enabled: true
+
+    yamllint:
+      enabled: true
+
+    actionlint:
+      enabled: true
+
+    markdownlint:
+      enabled: true
+
+    trivy:
+      enabled: true
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  opt_out: false
+
+  learnings:
+    scope: local
+
+  issues:
+    scope: local
+
+  pull_requests:
+    scope: local
